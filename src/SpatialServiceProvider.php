@@ -27,22 +27,20 @@ class SpatialServiceProvider extends DatabaseServiceProvider
      */
     public function register()
     {
-        // The connection factory is used to create the actual connection instances on
-        // the database. We will inject the factory into the manager so that it may
-        // make the connections while they are actually needed and not of before.
+        // Let the parent register all standard database services first, then
+        // override only the bindings that need our spatial-aware implementations.
+        parent::register();
+
         $this->app->singleton('db.factory', function ($app) {
             return new ConnectionFactory($app);
         });
 
-        // The database manager is used to resolve various connections, since multiple
-        // connections might be managed. It also implements the connection resolver
-        // interface which may be used by other components requiring connections.
         $this->app->singleton('db', function ($app) {
             return new DatabaseManager($app, $app['db.factory']);
         });
 
+        // Doctrine DBAL was removed from Laravel 11+; only register custom types when available
         if (class_exists(DoctrineType::class)) {
-            // Prevent geometry type fields from throwing a 'type not found' error when changing them
             $geometries = [
                 'geometry'           => Geometry::class,
                 'point'              => Point::class,

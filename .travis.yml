@@ -1,13 +1,14 @@
 language: php
 
 php:
-  - '7.3'
-  - '7.4'
+  - '8.2'
+  - '8.3'
+  - '8.4'
 
 env:
   - MYSQL_VERSION=8.0
 
-dist: trusty
+dist: jammy
 
 sudo: required
 
@@ -30,4 +31,3 @@ before_script:
 script: vendor/bin/phpunit --coverage-clover build/logs/clover.xml
 
 after_script: ./cc-test-reporter after-build --coverage-input-type clover --exit-code $TRAVIS_TEST_RESULT
-

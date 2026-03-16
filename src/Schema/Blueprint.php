@@ -9,13 +9,24 @@ class Blueprint extends IlluminateBlueprint
     /**
      * Add a geometry column on the table.
      *
-     * @param string   $column
-     * @param null|int $srid
+     * Overrides the parent signature to maintain backwards compatibility:
+     * - Laravel <= 11: geometry($column, $srid = null)
+     * - Laravel 12:    geometry($column, $subtype = null, $srid = 0)
+     *
+     * @param string      $column
+     * @param string|null $subtype  Ignored (kept for signature compatibility with Laravel 12)
+     * @param int         $srid
      *
      * @return \Illuminate\Support\Fluent
      */
-    public function geometry($column, $srid = null)
+    public function geometry($column, $subtype = null, $srid = 0)
     {
+        // When called as geometry($column, $srid) from legacy code, $subtype holds the srid integer
+        if (is_int($subtype)) {
+            $srid = $subtype;
+            $subtype = null;
+        }
+
         return $this->addColumn('geometry', $column, compact('srid'));
     }
 
@@ -114,11 +125,12 @@ class Blueprint extends IlluminateBlueprint
      * Specify a spatial index for the table.
      *
      * @param string|array $columns
-     * @param string       $name
+     * @param string|null  $name
+     * @param string|null  $operatorClass
      *
      * @return \Illuminate\Support\Fluent
      */
-    public function spatialIndex($columns, $name = null)
+    public function spatialIndex($columns, $name = null, $operatorClass = null)
     {
         return $this->indexCommand('spatial', $columns, $name);
     }

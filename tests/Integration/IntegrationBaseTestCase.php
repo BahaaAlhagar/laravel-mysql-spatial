@@ -2,7 +2,7 @@
 
 use Grimzy\LaravelMysqlSpatial\SpatialServiceProvider;
 use Illuminate\Support\Facades\DB;
-use Laravel\BrowserKitTesting\TestCase as BaseTestCase;
+use Orchestra\Testbench\TestCase as BaseTestCase;
 
 abstract class IntegrationBaseTestCase extends BaseTestCase
 {
@@ -10,33 +10,45 @@ abstract class IntegrationBaseTestCase extends BaseTestCase
     protected $migrations = [];
 
     /**
-     * Boots the application.
+     * Get package providers.
      *
-     * @return \Illuminate\Foundation\Application
+     * @param \Illuminate\Foundation\Application $app
+     * @return array
      */
-    public function createApplication()
+    protected function getPackageProviders($app)
     {
-        $app = require __DIR__.'/../../vendor/laravel/laravel/bootstrap/app.php';
-        $app->register(SpatialServiceProvider::class);
+        return [SpatialServiceProvider::class];
+    }
 
-        $app->make('Illuminate\Contracts\Console\Kernel')->bootstrap();
-
+    /**
+     * Define environment setup.
+     *
+     * @param \Illuminate\Foundation\Application $app
+     * @return void
+     */
+    protected function defineEnvironment($app)
+    {
         $app['config']->set('database.default', 'mysql');
-        $app['config']->set('database.connections.mysql.host', env('DB_HOST'));
-        $app['config']->set('database.connections.mysql.port', env('DB_PORT'));
-        $app['config']->set('database.connections.mysql.database', env('DB_DATABASE'));
-        $app['config']->set('database.connections.mysql.username', env('DB_USERNAME'));
-        $app['config']->set('database.connections.mysql.password', env('DB_PASSWORD'));
-        $app['config']->set('database.connections.mysql.modes', [
-            'ONLY_FULL_GROUP_BY',
-            'STRICT_TRANS_TABLES',
-            'NO_ZERO_IN_DATE',
-            'NO_ZERO_DATE',
-            'ERROR_FOR_DIVISION_BY_ZERO',
-            'NO_ENGINE_SUBSTITUTION',
+        $app['config']->set('database.connections.mysql', [
+            'driver'    => 'mysql',
+            'host'      => env('DB_HOST', '127.0.0.1'),
+            'port'      => env('DB_PORT', '3306'),
+            'database'  => env('DB_DATABASE', 'spatial_test'),
+            'username'  => env('DB_USERNAME', 'root'),
+            'password'  => env('DB_PASSWORD', ''),
+            'charset'   => 'utf8mb4',
+            'collation' => 'utf8mb4_unicode_ci',
+            'prefix'    => '',
+            'strict'    => true,
+            'modes'     => [
+                'ONLY_FULL_GROUP_BY',
+                'STRICT_TRANS_TABLES',
+                'NO_ZERO_IN_DATE',
+                'NO_ZERO_DATE',
+                'ERROR_FOR_DIVISION_BY_ZERO',
+                'NO_ENGINE_SUBSTITUTION',
+            ],
         ]);
-
-        return $app;
     }
 
     /**
@@ -44,7 +56,7 @@ abstract class IntegrationBaseTestCase extends BaseTestCase
      *
      * @return void
      */
-    public function setUp()
+    public function setUp(): void
     {
         parent::setUp();
 
@@ -53,13 +65,9 @@ abstract class IntegrationBaseTestCase extends BaseTestCase
         $this->onMigrations(function ($migrationClass) {
             (new $migrationClass())->up();
         });
-
-        //\DB::listen(function($sql) {
-        //    var_dump($sql);
-        //});
     }
 
-    public function tearDown()
+    public function tearDown(): void
     {
         $this->onMigrations(function ($migrationClass) {
             (new $migrationClass())->down();
@@ -77,24 +85,11 @@ abstract class IntegrationBaseTestCase extends BaseTestCase
         return version_compare($mysql_version, '8.0.4', '>=');
     }
 
-    protected function assertDatabaseHas($table, array $data, $connection = null)
-    {
-        if (method_exists($this, 'seeInDatabase')) {
-            $this->seeInDatabase($table, $data, $connection);
-        } else {
-            parent::assertDatabaseHas($table, $data, $connection);
-        }
-    }
-
     protected function assertException($exceptionName, $exceptionMessage = null)
     {
-        if (method_exists(parent::class, 'expectException')) {
-            parent::expectException($exceptionName);
-            if (!is_null($exceptionMessage)) {
-                $this->expectExceptionMessage($exceptionMessage);
-            }
-        } else {
-            $this->setExpectedException($exceptionName, $exceptionMessage);
+        parent::expectException($exceptionName);
+        if (!is_null($exceptionMessage)) {
+            $this->expectExceptionMessage($exceptionMessage);
         }
     }
 

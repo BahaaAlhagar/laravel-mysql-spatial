@@ -7,13 +7,16 @@ use Grimzy\LaravelMysqlSpatial\MysqlConnection;
 use Grimzy\LaravelMysqlSpatial\Schema\Blueprint;
 use Grimzy\LaravelMysqlSpatial\Schema\Builder;
 use Mockery;
+use ReflectionClass;
+use Stubs\PDOStub;
 
 class BuilderTest extends BaseTestCase
 {
     public function testReturnsCorrectBlueprint()
     {
-        $connection = Mockery::mock(MysqlConnection::class);
-        $connection->shouldReceive('getSchemaGrammar')->once()->andReturn(null);
+        $mysqlConfig = ['driver' => 'mysql', 'prefix' => '', 'database' => 'test', 'name' => 'test'];
+        $connection = new MysqlConnection(new PDOStub(), 'test', '', $mysqlConfig);
+        $connection->getSchemaBuilder(); // initializes the schema grammar
 
         $mock = Mockery::mock(Builder::class, [$connection]);
         $mock->makePartial()->shouldAllowMockingProtectedMethods();
