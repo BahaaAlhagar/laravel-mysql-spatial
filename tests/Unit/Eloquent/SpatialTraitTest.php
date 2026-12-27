@@ -590,9 +590,9 @@ class TestPDO extends PDO
 
     public $counter = 1;
 
-    public function prepare($statement, $driver_options = [])
+    public function prepare($query, $options = []): PDOStatement|false
     {
-        $this->queries[] = $statement;
+        $this->queries[] = $query;
 
         $stmt = m::mock('PDOStatement');
         $stmt->shouldReceive('bindValue')->zeroOrMoreTimes();
@@ -603,7 +603,7 @@ class TestPDO extends PDO
         return $stmt;
     }
 
-    public function lastInsertId($name = null): string
+    public function lastInsertId(?string $name = null): string|false
     {
         return (string) $this->counter++;
     }

@@ -27,12 +27,12 @@ class BlueprintTest extends BaseTestCase
         $expectedCol = new ColumnDefinition([
             'type' => 'geometry',
             'name' => 'col',
-            'srid' => null,
+            'srid' => 0,
         ]);
 
         $this->blueprint
             ->shouldReceive('addColumn')
-            ->with('geometry', 'col', ['srid' => null])
+            ->with('geometry', 'col', ['srid' => 0])
             ->once()
             ->andReturn($expectedCol);
 
@@ -170,6 +170,25 @@ class BlueprintTest extends BaseTestCase
             ->andReturn($expectedCol);
 
         $result = $this->blueprint->geometrycollection('col');
+
+        $this->assertSame($expectedCol, $result);
+    }
+
+    public function testGeometryWithLaravelSubtype()
+    {
+        $expectedCol = new ColumnDefinition([
+            'type' => 'point',
+            'name' => 'col',
+            'srid' => 4326,
+        ]);
+
+        $this->blueprint
+            ->shouldReceive('addColumn')
+            ->with('point', 'col', ['srid' => 4326])
+            ->once()
+            ->andReturn($expectedCol);
+
+        $result = $this->blueprint->geometry('col', 'point', 4326);
 
         $this->assertSame($expectedCol, $result);
     }

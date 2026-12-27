@@ -27,6 +27,24 @@ class Blueprint extends IlluminateBlueprint
             $subtype = null;
         }
 
+        // Laravel 12+ native API: geometry($column, $subtype, $srid)
+        if (is_string($subtype) && $subtype !== '') {
+            $type = strtolower($subtype);
+            $spatialTypes = [
+                'point',
+                'linestring',
+                'polygon',
+                'multipoint',
+                'multilinestring',
+                'multipolygon',
+                'geometrycollection',
+            ];
+
+            if (in_array($type, $spatialTypes, true)) {
+                return $this->addColumn($type, $column, compact('srid'));
+            }
+        }
+
         return $this->addColumn('geometry', $column, compact('srid'));
     }
 

@@ -14,8 +14,8 @@ class MySqlGrammar extends IlluminateMySqlGrammar
     {
         parent::__construct(...$args);
 
-        // Enable SRID as a column modifier
-        if (!in_array(self::COLUMN_MODIFIER_SRID, $this->modifiers)) {
+        // Enable SRID as a column modifier (Laravel 12+ may already include it)
+        if (property_exists($this, 'modifiers') && is_array($this->modifiers) && !in_array(self::COLUMN_MODIFIER_SRID, $this->modifiers, true)) {
             $this->modifiers[] = self::COLUMN_MODIFIER_SRID;
         }
     }

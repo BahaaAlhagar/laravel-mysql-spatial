@@ -10,7 +10,7 @@ class Builder extends MySqlBuilder
     /**
      * Create a new command set with a Closure.
      *
-     * Supports both Laravel <= 11 (table, callback) and Laravel 12
+     * Supports Laravel <= 11 (table, callback) and Laravel 12+
      * (connection, table, callback) Blueprint constructor signatures.
      *
      * @param string       $table
@@ -18,7 +18,7 @@ class Builder extends MySqlBuilder
      *
      * @return Blueprint
      */
-    protected function createBlueprint($table, Closure $callback = null)
+    protected function createBlueprint($table, ?Closure $callback = null)
     {
         if (isset($this->resolver)) {
             return call_user_func($this->resolver, $this->connection, $table, $callback);
