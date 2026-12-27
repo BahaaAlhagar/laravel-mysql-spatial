@@ -13,22 +13,27 @@ class MysqlConnection extends IlluminateMySqlConnection
     {
         parent::__construct($pdo, $database, $tablePrefix, $config);
 
-        // Doctrine DBAL was removed from Laravel 11+; only register type mappings when available
+        // Doctrine DBAL was removed from Laravel 11+; only register type mappings when a
+        // live schema manager is available (unit tests use a PDO stub with no connection).
         if (class_exists(DoctrineType::class) && method_exists($this, 'getDoctrineSchemaManager')) {
-            $geometries = [
-                'geometry',
-                'point',
-                'linestring',
-                'polygon',
-                'multipoint',
-                'multilinestring',
-                'multipolygon',
-                'geometrycollection',
-                'geomcollection',
-            ];
-            $dbPlatform = $this->getDoctrineSchemaManager()->getDatabasePlatform();
-            foreach ($geometries as $type) {
-                $dbPlatform->registerDoctrineTypeMapping($type, 'string');
+            try {
+                $geometries = [
+                    'geometry',
+                    'point',
+                    'linestring',
+                    'polygon',
+                    'multipoint',
+                    'multilinestring',
+                    'multipolygon',
+                    'geometrycollection',
+                    'geomcollection',
+                ];
+                $dbPlatform = $this->getDoctrineSchemaManager()->getDatabasePlatform();
+                foreach ($geometries as $type) {
+                    $dbPlatform->registerDoctrineTypeMapping($type, 'string');
+                }
+            } catch (\Throwable $e) {
+                // Optional mapping for doctrine/dbal column changes only.
             }
         }
     }

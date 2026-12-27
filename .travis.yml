@@ -21,7 +21,7 @@ before_install:
   - sudo /etc/init.d/mysql stop
   - make start_db V=$MYSQL_VERSION
 
-install: composer install
+install: composer update --prefer-dist --no-interaction
 
 before_script:
   - mkdir -p build/logs

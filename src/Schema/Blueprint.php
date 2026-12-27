@@ -14,7 +14,7 @@ class Blueprint extends IlluminateBlueprint
      * - Laravel 12:    geometry($column, $subtype = null, $srid = 0)
      *
      * @param string      $column
-     * @param string|null $subtype  Ignored (kept for signature compatibility with Laravel 12)
+     * @param string|null $subtype  Laravel 12+ geometry subtype (`point`, `polygon`, ...); ignored for legacy `geometry($column, $srid)` calls
      * @param int         $srid
      *
      * @return \Illuminate\Support\Fluent

@@ -17,7 +17,7 @@ Please check the documentation for your MySQL version. MySQL's Extension for Spa
 - `3.x.x`: MySQL 8.0 with SRID support (Laravel version < 8.0)
 - `4.x.x`: MySQL 8.0 with SRID support (Laravel 8+)
 - `5.x.x` / `L12` branch: MySQL 5.7 and 8.0 (Laravel 9–12, PHP 8.2+)
-- **`6.x.x` / `L13` branch: MySQL 8.0 with SRID support (Laravel 9–13, PHP 8.2–8.5) [Current branch]**
+- **`6.x.x` / `L13` branch: MySQL 8.0 with SRID support (Laravel 9–13, PHP 8.2+) [Current branch]**
 
 This package also works with MariaDB. Please refer to the [MySQL/MariaDB Spatial Support Matrix](https://mariadb.com/kb/en/library/mysqlmariadb-spatial-support-matrix/) for compatibility.
 

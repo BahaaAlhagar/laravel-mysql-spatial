@@ -12,7 +12,6 @@ use Grimzy\LaravelMysqlSpatial\Doctrine\MultiPoint;
 use Grimzy\LaravelMysqlSpatial\Doctrine\MultiPolygon;
 use Grimzy\LaravelMysqlSpatial\Doctrine\Point;
 use Grimzy\LaravelMysqlSpatial\Doctrine\Polygon;
-use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\DatabaseServiceProvider;
 
@@ -32,12 +31,8 @@ class SpatialServiceProvider extends DatabaseServiceProvider
         // override only the bindings that need our spatial-aware implementations.
         parent::register();
 
-        // Laravel 11+ ConnectionFactory prefers Connection::getResolver(); keep
-        // the factory override for older versions that instantiate drivers directly.
-        Connection::resolverFor('mysql', function ($connection, $database, $prefix, $config) {
-            return new MysqlConnection($connection, $database, $prefix, $config);
-        });
-
+        // Factory wraps mysql/mariadb by driver, not by connection name, so a
+        // non-default config (e.g. `legacy`, `spatial`, `mariadb`) still works.
         $this->app->singleton('db.factory', function ($app) {
             return new ConnectionFactory($app);
         });

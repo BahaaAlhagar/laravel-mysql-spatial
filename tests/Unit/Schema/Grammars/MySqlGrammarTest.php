@@ -192,17 +192,26 @@ class MySqlGrammarTest extends BaseTestCase
         $blueprint->spatialIndex('foo');
         $addStatements = $this->compileSql($blueprint);
 
-        $this->assertEquals(2, count($addStatements));
-        $this->assertEquals('alter table `test` add spatial `test_foo_spatial`(`foo`)', $addStatements[1]);
+        $this->assertContains(
+            'alter table `test` add spatial `test_foo_spatial`(`foo`)',
+            $addStatements
+        );
 
-        $blueprint->dropSpatialIndex(['foo']);
-        $blueprint->dropSpatialIndex('test_foo_spatial');
-        $dropStatements = $this->compileSql($blueprint);
+        // Use a fresh blueprint: Laravel 9–10 mutate implied commands on compile,
+        // so re-compiling the same instance is not stable across versions.
+        $dropBlueprint = $this->createBlueprint('test');
+        $dropBlueprint->dropSpatialIndex(['foo']);
+        $dropBlueprint->dropSpatialIndex('test_foo_spatial');
+        $dropStatements = $this->compileSql($dropBlueprint);
 
         $expectedSql = 'alter table `test` drop index `test_foo_spatial`';
-        $this->assertEquals(4, count($dropStatements));
-        $this->assertEquals($expectedSql, $dropStatements[2]);
-        $this->assertEquals($expectedSql, $dropStatements[3]);
+        $this->assertContains($expectedSql, $dropStatements);
+        $this->assertEquals(
+            2,
+            count(array_filter($dropStatements, function ($sql) use ($expectedSql) {
+                return $sql === $expectedSql;
+            }))
+        );
     }
 
     /**

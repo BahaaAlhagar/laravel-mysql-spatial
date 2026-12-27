@@ -12,7 +12,15 @@ class MySqlGrammar extends IlluminateMySqlGrammar
 
     public function __construct(...$args)
     {
-        parent::__construct(...$args);
+        $parent = get_parent_class($this);
+
+        // Laravel <= 11 Grammar has no constructor; Laravel 12+ requires Connection.
+        if ($parent && method_exists($parent, '__construct')) {
+            $required = (new \ReflectionMethod($parent, '__construct'))->getNumberOfRequiredParameters();
+            if ($required <= count($args)) {
+                parent::__construct(...$args);
+            }
+        }
 
         // Enable SRID as a column modifier (Laravel 12+ may already include it)
         if (property_exists($this, 'modifiers') && is_array($this->modifiers) && !in_array(self::COLUMN_MODIFIER_SRID, $this->modifiers, true)) {
